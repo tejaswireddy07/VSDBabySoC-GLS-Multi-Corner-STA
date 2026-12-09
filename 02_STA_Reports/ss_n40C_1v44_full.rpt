@@ -20,17 +20,18 @@ Path Type: max
    0.00   32.99 v _8540_/D (sky130_fd_sc_hd__dfxtp_1)
           32.99   data arrival time
 
-  10.00   10.00   clock core_clock (rise edge)
-   0.00   10.00   clock network delay (ideal)
-   0.00   10.00   clock reconvergence pessimism
-          10.00 ^ _8540_/CLK (sky130_fd_sc_hd__dfxtp_1)
-  -2.62    7.38   library setup time
-           7.38   data required time
+   9.25    9.25   clock core_clock (rise edge)
+   0.00    9.25   clock network delay (ideal)
+  -0.40    8.85   clock uncertainty
+   0.00    8.85   clock reconvergence pessimism
+           8.85 ^ _8540_/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -2.62    6.23   library setup time
+           6.23   data required time
 ---------------------------------------------------------
-           7.38   data required time
+           6.23   data required time
          -32.99   data arrival time
 ---------------------------------------------------------
-         -25.61   slack (VIOLATED)
+         -26.76   slack (VIOLATED)
 
 
 Startpoint: _9167_ (rising edge-triggered flip-flop clocked by core_clock)
@@ -49,16 +50,17 @@ Path Type: min
 
    0.00    0.00   clock core_clock (rise edge)
    0.00    0.00   clock network delay (ideal)
-   0.00    0.00   clock reconvergence pessimism
-           0.00 ^ _8135_/CLK (sky130_fd_sc_hd__dfxtp_1)
-  -0.19   -0.19   library hold time
-          -0.19   data required time
+   0.02    0.02   clock uncertainty
+   0.00    0.02   clock reconvergence pessimism
+           0.02 ^ _8135_/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.19   -0.17   library hold time
+          -0.17   data required time
 ---------------------------------------------------------
-          -0.19   data required time
+          -0.17   data required time
           -0.81   data arrival time
 ---------------------------------------------------------
-           1.00   slack (MET)
+           0.98   slack (MET)
 
 
-wns -25.61
-tns -21568.35
+wns -26.76
+tns -22722.35
