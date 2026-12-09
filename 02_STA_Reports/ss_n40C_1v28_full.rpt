@@ -1,0 +1,70 @@
+OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Warning: /home/tejaswi/open_pdks/sky130/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_n40C_1v28.lib, line 32 default_operating_condition ss_n40C_1v28 not found.
+Startpoint: _9060_ (rising edge-triggered flip-flop clocked by core_clock)
+Endpoint: _9135_ (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock core_clock (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 ^ _9060_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   1.49    1.49 v _9060_/Q (sky130_fd_sc_hd__dfxtp_1)
+   7.08    8.56 v _4020_/X (sky130_fd_sc_hd__or4_1)
+   2.84   11.40 ^ _4021_/Y (sky130_fd_sc_hd__clkinv_1)
+   1.84   13.24 v _4163_/Y (sky130_fd_sc_hd__a31oi_1)
+  35.37   48.62 ^ _4168_/Y (sky130_fd_sc_hd__a2111oi_0)
+  16.23   64.85 v _4211_/Y (sky130_fd_sc_hd__a221oi_1)
+   5.30   70.15 v _4212_/X (sky130_fd_sc_hd__and3_1)
+   0.62   70.78 ^ _4213_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.00   70.78 ^ _9135_/D (sky130_fd_sc_hd__dfxtp_1)
+          70.78   data arrival time
+
+  10.00   10.00   clock core_clock (rise edge)
+   0.00   10.00   clock network delay (ideal)
+   0.00   10.00   clock reconvergence pessimism
+          10.00 ^ _9135_/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.60    9.40   library setup time
+           9.40   data required time
+---------------------------------------------------------
+           9.40   data required time
+         -70.78   data arrival time
+---------------------------------------------------------
+         -61.38   slack (VIOLATED)
+
+
+Startpoint: _9167_ (rising edge-triggered flip-flop clocked by core_clock)
+Endpoint: _8135_ (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: min
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock core_clock (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00 ^ _9167_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   1.46    1.46 v _9167_/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.00    1.46 v _8135_/D (sky130_fd_sc_hd__dfxtp_1)
+           1.46   data arrival time
+
+   0.00    0.00   clock core_clock (rise edge)
+   0.00    0.00   clock network delay (ideal)
+   0.00    0.00   clock reconvergence pessimism
+           0.00 ^ _8135_/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.38   -0.38   library hold time
+          -0.38   data required time
+---------------------------------------------------------
+          -0.38   data required time
+          -1.46   data arrival time
+---------------------------------------------------------
+           1.84   slack (MET)
+
+
+wns -61.38
+tns -53881.41
