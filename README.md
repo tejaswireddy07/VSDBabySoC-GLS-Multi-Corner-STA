@@ -1,60 +1,67 @@
-# VSDBabySoC – Gate-Level Simulation and Multi-Corner Static Timing Analysis
+# VSDBabySoC Gate-Level Simulation and Multi-Corner Static Timing Analysis
 
-## Project Overview
+## 1. Project Overview
 
-This project focuses on the functional verification and timing analysis of the VSDBabySoC design through Gate-Level Simulation (GLS) and multi-corner Static Timing Analysis (STA).
+This project focuses on Gate-Level Simulation (GLS) and Multi-Corner Static Timing Analysis (STA) of the VSDBabySoC design.
 
-The design is synthesized using Yosys, verified through pre-synthesis and post-synthesis simulation, and analysed across 13 PVT corners using OpenSTA. The project also includes detailed setup and hold timing analysis, timing comparisons, graphical representations, and identification of the largest delay contribution.
+The main objectives are:
 
-## Assigned Parameters
+- Compare RTL simulation and post-synthesis gate-level simulation.
+- Perform static timing analysis across 13 PVT corners using OpenSTA.
+- Compare reference and custom timing constraints.
+- Evaluate setup and hold timing across different operating conditions.
+- Identify critical timing paths and investigate major delay contributors.
+- Estimate the minimum clock period required for positive setup timing at the typical corner.
 
-| Parameter | Assigned Value |
+## 2. Design and Tool Information
+
+| Parameter | Value |
 |---|---|
-| Synthesis Corner | `tt_025C_1v80` |
-| Clock Pin | `pll/CLK` |
-| Clock Period | 9.25 ns |
+| Design | VSDBabySoC |
+| Synthesis Tool | Yosys |
+| Simulation Tool | Icarus Verilog |
+| Waveform Viewer | GTKWave |
+| STA Tool | OpenSTA |
+| Synthesis Library | tt_025C_1v80 |
+| Clock Pin | pll/CLK |
+| Reference Clock Period | 10 ns |
+| Custom Clock Period | 9.25 ns |
 | Setup Uncertainty | 0.40 ns |
 | Hold Uncertainty | 0.02 ns |
-| Focus Corner | `ss_n40C_1v40` |
+| Focus Corner | ss_n40C_1v40 |
 | GLS Checkpoint | 38.02 µs |
-| PVT Corners | 13 |
+| Number of PVT Corners | 13 |
 
----
+## 3. Gate-Level Simulation
 
-## Step 1 – Gate-Level Simulation (GLS)
+The VSDBabySoC design is synthesised using Yosys with the `tt_025C_1v80` standard-cell library.
 
-### 1.1 Synthesis
+The generated post-synthesis netlist is simulated using Icarus Verilog. The RTL and gate-level simulation waveforms are compared using GTKWave.
 
-The VSDBabySoC design is synthesized using Yosys with the `tt_025C_1v80` Sky130 standard-cell library. The synthesis process generates the gate-level netlist used for post-synthesis simulation and timing analysis.
+### Signals Observed
 
-### 1.2 Pre-Synthesis and Post-Synthesis Simulation
+- REF
+- CLK
+- reset
+- RV_TO_DAC[9:0]
+- OUT
 
-Pre-synthesis RTL simulation and post-synthesis gate-level simulation are performed using Icarus Verilog. GTKWave is used to inspect and compare the generated waveforms.
+### GLS Comparison at 38.02 µs
 
-The following signals are monitored:
+| Signal | RTL Simulation | Gate-Level Simulation |
+|---|---:|---:|
+| RV_TO_DAC | 0x35D | 0x35D |
+| OUT | 1 | 1 |
 
-- `REF`
-- `CLK`
-- `reset`
-- `RV_TO_DAC[9:0]`
-- `OUT`
+The RTL and gate-level simulation values match at the selected checkpoint. Initial X values can occur due to initial conditions and reset behaviour.
 
-### 1.3 Comparison at 38.02 µs
+**Waveform evidence:** Refer to `01_GLS_Waveforms/`.
 
-| Signal | Pre-Synthesis | Post-Synthesis GLS |
-|---|---|---|
-| `RV_TO_DAC` | `0x35D` | `0x35D` |
-| `OUT` | `1` | `1` |
+## 4. Static Timing Analysis
 
-**Result:** Both simulations produce matching observed values at the specified checkpoint. Initial unknown values may occur before reset and signal initialization.
+OpenSTA is used to evaluate the timing performance of VSDBabySoC across 13 PVT corners.
 
-Waveform evidence is provided in `01_GLS_Waveforms/`.
-
----
-
-## Step 2 – Reference Multi-Corner STA
-
-Reference STA is performed using a 10 ns clock period without additional clock uncertainty or I/O delay constraints.
+Two sets of timing constraints are applied to study the effect of clock period and clock uncertainty on setup and hold timing.
 
 ### Reference SDC
 
@@ -62,63 +69,7 @@ Reference STA is performed using a 10 ns clock period without additional clock u
 create_clock -period 10 [get_pins pll/CLK]
 ```
 
-### Reference STA Results
-
-| PVT Corner | Setup Slack (ns) | Hold Slack (ns) | WNS (ns) | TNS (ns) |
-|---|---:|---:|---:|---:|
-| tt_025C_1v80 | +0.81 | +0.32 | 0.00 | 0.00 |
-| ff_100C_1v65 | +2.84 | +0.25 | 0.00 | 0.00 |
-| ff_100C_1v95 | +4.37 | +0.20 | 0.00 | 0.00 |
-| ff_n40C_1v56 | +0.29 | +0.30 | 0.00 | 0.00 |
-| ff_n40C_1v65 | +1.75 | +0.26 | 0.00 | 0.00 |
-| ff_n40C_1v76 | +2.89 | +0.23 | 0.00 | 0.00 |
-| ss_100C_1v40 | -13.76 | +0.91 | -13.76 | -11503.42 |
-| ss_100C_1v60 | -6.61 | +0.65 | -6.61 | -5192.77 |
-| ss_n40C_1v28 | -61.38 | +1.84 | -61.38 | -53881.41 |
-| ss_n40C_1v35 | -38.83 | +1.36 | -38.83 | -33892.71 |
-| ss_n40C_1v40 | -30.21 | +1.13 | -30.21 | -25819.31 |
-| ss_n40C_1v44 | -25.61 | +1.00 | -25.61 | -21568.35 |
-| ss_n40C_1v76 | -7.15 | +0.51 | -7.15 | -5143.29 |
-
-The reference analysis establishes the baseline timing performance across all 13 PVT corners.
-
----
-
-## Step 3 – Timing Prediction
-
-The expected timing changes are calculated for the focus corner `ss_n40C_1v40` before applying the custom constraints.
-
-**Reference setup slack:** -30.21 ns  
-**Reference hold slack:** +1.13 ns
-
-### Setup Slack Prediction
-
-```text
-Custom Setup Slack
-= -30.21 + (9.25 - 10.00) - 0.40
-= -31.36 ns
-```
-
-### Hold Slack Prediction
-
-```text
-Custom Hold Slack
-= 1.13 - 0.02
-= +1.11 ns
-```
-
-| Parameter | Predicted Value |
-|---|---:|
-| Custom Setup Slack | -31.36 ns |
-| Custom Hold Slack | +1.11 ns |
-
-The calculations and predicted timing graph are included in `05_Handwritten_Analysis/`.
-
----
-
-## Step 4 – Custom Multi-Corner STA
-
-Custom timing constraints are applied using the assigned clock period and uncertainty values.
+The reference constraint uses a 10 ns clock period without additional clock uncertainty or I/O delays.
 
 ### Custom SDC
 
@@ -129,98 +80,175 @@ set_clock_uncertainty -setup 0.40 [get_clocks core_clock]
 set_clock_uncertainty -hold 0.02 [get_clocks core_clock]
 ```
 
-### Custom STA Results
+The custom constraint uses a 9.25 ns clock period with 0.40 ns setup uncertainty and 0.02 ns hold uncertainty.
 
-| PVT Corner | Setup Slack (ns) | Hold Slack (ns) | WNS (ns) | TNS (ns) |
+## 5. Multi-Corner STA Results
+
+The following table compares reference and custom timing results across all 13 PVT corners.
+
+All timing values are in nanoseconds.
+
+| PVT Corner | Setup Ref / Custom | Hold Ref / Custom | WNS Ref / Custom | TNS Ref / Custom |
 |---|---:|---:|---:|---:|
-| tt_025C_1v80 | -0.34 | +0.30 | -0.34 | -172.52 |
-| ff_100C_1v65 | +1.69 | +0.23 | 0.00 | 0.00 |
-| ff_100C_1v95 | +3.22 | +0.18 | 0.00 | 0.00 |
-| ff_n40C_1v56 | -0.86 | +0.28 | -0.86 | -438.76 |
-| ff_n40C_1v65 | +0.60 | +0.24 | 0.00 | 0.00 |
-| ff_n40C_1v76 | +1.74 | +0.21 | 0.00 | 0.00 |
-| ss_100C_1v40 | -14.91 | +0.89 | -14.91 | -12648.72 |
-| ss_100C_1v60 | -7.76 | +0.63 | -7.76 | -6302.45 |
-| ss_n40C_1v28 | -62.53 | +1.82 | -62.53 | -55042.96 |
-| ss_n40C_1v35 | -39.98 | +1.34 | -39.98 | -35049.20 |
-| ss_n40C_1v40 | -31.36 | +1.11 | -31.36 | -26974.12 |
-| ss_n40C_1v44 | -26.76 | +0.98 | -26.76 | -22722.35 |
-| ss_n40C_1v76 | -8.30 | +0.49 | -8.30 | -6253.07 |
+| tt_025C_1v80 | +0.81 / -0.34 | +0.32 / +0.30 | 0 / -0.34 | 0 / -172.52 |
+| ff_100C_1v65 | +2.84 / +1.69 | +0.25 / +0.23 | 0 / 0 | 0 / 0 |
+| ff_100C_1v95 | +4.37 / +3.22 | +0.20 / +0.18 | 0 / 0 | 0 / 0 |
+| ff_n40C_1v56 | +0.29 / -0.86 | +0.30 / +0.28 | 0 / -0.86 | 0 / -438.76 |
+| ff_n40C_1v65 | +1.75 / +0.60 | +0.26 / +0.24 | 0 / 0 | 0 / 0 |
+| ff_n40C_1v76 | +2.89 / +1.74 | +0.23 / +0.21 | 0 / 0 | 0 / 0 |
+| ss_100C_1v40 | -13.76 / -14.91 | +0.91 / +0.89 | -13.76 / -14.91 | -11503.42 / -12648.72 |
+| ss_100C_1v60 | -6.61 / -7.76 | +0.65 / +0.63 | -6.61 / -7.76 | -5192.77 / -6302.45 |
+| ss_n40C_1v28 | -61.38 / -62.53 | +1.84 / +1.82 | -61.38 / -62.53 | -53881.41 / -55042.96 |
+| ss_n40C_1v35 | -38.83 / -39.98 | +1.36 / +1.34 | -38.83 / -39.98 | -33892.71 / -35049.20 |
+| ss_n40C_1v40 | -30.21 / -31.36 | +1.13 / +1.11 | -30.21 / -31.36 | -25819.31 / -26974.12 |
+| ss_n40C_1v44 | -25.61 / -26.76 | +1.00 / +0.98 | -25.61 / -26.76 | -21568.35 / -22722.35 |
+| ss_n40C_1v76 | -7.15 / -8.30 | +0.51 / +0.49 | -7.15 / -8.30 | -5143.29 / -6253.07 |
 
-### Timing Graphs
+### Key Observations
 
-Four graphs are generated to analyse timing performance across the PVT corners:
+1. Custom constraints reduce setup slack by 1.15 ns across all corners.
+2. Hold slack remains positive across all 13 PVT corners.
+3. Slow corners exhibit significant setup timing violations.
+4. The custom constraints introduce setup violations at `tt_025C_1v80` and `ff_n40C_1v56`.
+5. The worst setup result occurs at `ss_n40C_1v28`, with a custom slack of -62.53 ns.
 
-1. Worst Setup Slack vs PVT Corner
-2. Worst Hold Slack vs PVT Corner
-3. WNS vs PVT Corner
-4. TNS vs PVT Corner
+**STA graphs:** Refer to `03_Graphs/`.
 
-The generated graphs are available in `03_Graphs/`.
+## 6. Timing Path Analysis – Focus Corner
 
----
+**Focus corner:** `ss_n40C_1v40`
 
-## Step 5 – Detailed Setup and Hold Timing Analysis
+Detailed setup and hold timing reports are generated to examine the critical paths.
 
-Detailed timing analysis is performed for the focus corner:
-
-**`ss_n40C_1v40`**
-
-### 5.1 Setup Path – Maximum Delay
+### Setup Path
 
 | Parameter | Value |
-|---|---|
+|---|---:|
 | Startpoint | `_9175_` |
-| Startpoint Cell | `sky130_fd_sc_hd__dfxtp_1` |
-| Intermediate Cell | `_6573_` (`a21oi_1`) |
 | Endpoint | `_8540_` |
+| Launch Flip-Flop | sky130_fd_sc_hd__dfxtp_1 |
 | Clock-to-Q Delay | 28.82 ns |
-| Output Capacitance | 1.17 |
-| Output Slew | 37.06 |
 | A21OI Cell Delay | 8.08 ns |
+| Output Capacitance | 1.17 |
+| Output Slew | 37.06 ns |
 | Data Arrival Time | 36.90 ns |
 | Data Required Time | 5.54 ns |
-| Setup Slack | **-31.36 ns (VIOLATED)** |
+| Setup Slack | -31.36 ns |
 
-The data arrival time exceeds the required time, resulting in a negative setup slack.
+The setup path starts at flip-flop `_9175_` and ends at flip-flop `_8540_`. The path violates the setup timing requirement with a slack of -31.36 ns.
 
-### 5.2 Hold Path – Minimum Delay
+### Hold Path
 
 | Parameter | Value |
-|---|---|
+|---|---:|
 | Startpoint | `_9167_` |
-| Startpoint Cell | `sky130_fd_sc_hd__dfxtp_1` |
 | Endpoint | `_8135_` |
+| Launch Flip-Flop | sky130_fd_sc_hd__dfxtp_1 |
 | Clock-to-Q Delay | 0.91 ns |
-| Output Slew | 0.06 |
+| Output Slew | 0.06 ns |
 | Data Arrival Time | 0.92 ns |
 | Data Required Time | -0.20 ns |
-| Hold Slack | **+1.11 ns (MET)** |
+| Hold Slack | +1.11 ns |
 
-The positive hold slack indicates that the reported hold timing requirement is satisfied.
+The hold path meets the timing requirement with a positive slack of +1.11 ns.
 
----
+Detailed setup and hold timing reports are available in `02_STA_Reports/Detailed_Timing_Reports/`.
 
-## Step 6 – Largest Delay Cell Identification
+## 7. Critical Cell Investigation
 
-The detailed setup timing report is examined to identify the largest delay contribution in the analysed path.
+The critical setup path contains the flip-flop:
+
+`sky130_fd_sc_hd__dfxtp_1`
+
+Netlist inspection identifies its output net as `CPU_reset_a4`, which drives 512 A21OI gate B1 inputs.
 
 | Parameter | Value |
-|---|---|
+|---|---:|
 | Cell Instance | `_9175_` |
 | Cell Type | `sky130_fd_sc_hd__dfxtp_1` |
+| Output Net | `CPU_reset_a4` |
+| Direct Fanout Connections | 512 |
+| Reported Output Capacitance | 1.17 |
+| Library Maximum Capacitance | 0.311289 |
+| Reported Output Slew | 37.06 ns |
+| Library Maximum Transition | Approximately 9.955394 ns |
 | Clock-to-Q Delay | 28.82 ns |
-| Output Capacitance | 1.17 |
-| Output Slew | 37.06 |
 
-The identified flip-flop contributes a clock-to-Q delay of 28.82 ns. The intermediate A21OI cell `_6573_` contributes an additional delay of 8.08 ns.
+The output capacitance and transition time exceed the corresponding library-characterised limits. The high fanout and associated output loading are likely contributors to the large delay.
+
+The reported clock input slew is 0.00 ns because the clock network is ideal in this analysis.
+
+The Liberty library also produces a default operating-condition warning in OpenSTA. An explicit operating-condition test was performed, but the warning and reported timing values remained unchanged. Therefore, the reported delay should be interpreted cautiously, particularly because the output load and slew exceed the library limits.
+
+**Detailed handwritten investigation:** Refer to `05_Handwritten_Analysis/Step6_Analysis.jpg`.
+
+## 8. Minimum Clock Period at Typical Corner
+
+The typical corner `tt_025C_1v80` is used to estimate the clock period required for zero setup slack under the custom setup uncertainty.
+
+Given:
+
+- Reference clock period = 10 ns
+- Reference setup slack = +0.81 ns
+- Custom setup uncertainty = 0.40 ns
+
+The estimated setup slack is:
+
+```text
+Slack = 0.81 + (P - 10.00) - 0.40
+```
+
+For zero setup slack:
+
+```text
+0 = 0.81 + (P - 10.00) - 0.40
+
+P = 9.59 ns
+```
+
+The calculated zero-slack clock-period boundary is **9.59 ns**. A period slightly greater than 9.59 ns is required to obtain positive setup margin, assuming the same timing path and constraints.
+
+## 9. Conclusion
+
+The GLS comparison confirms that the RTL and post-synthesis gate-level simulation values match at the 38.02 µs checkpoint. Multi-corner STA was successfully performed across 13 PVT corners using reference and custom timing constraints.
+
+### Prediction vs Actual Results – Focus Corner (`ss_n40C_1v40`)
+
+| Timing Parameter | Predicted Result | Actual Result | Status |
+|---|---:|---:|---|
+| Setup Slack | -31.36 ns | -31.36 ns | Matched |
+| Hold Slack | +1.11 ns | +1.11 ns | Matched |
+
+The predicted and actual timing results match exactly at the focus corner. The setup slack of -31.36 ns indicates a setup timing violation, while the hold slack of +1.11 ns confirms that the hold requirement is met.
+
+The critical path investigation identifies flip-flop `_9175_` (`sky130_fd_sc_hd__dfxtp_1`) driving a high-fanout reset net with 512 direct connections, making output loading a likely contributor to the observed delay.
+
+At the typical corner (`tt_025C_1v80`), the calculated zero-slack clock-period boundary is 9.59 ns under the custom setup uncertainty.
+
+Overall, this project demonstrates GLS validation, multi-corner timing analysis, setup and hold evaluation, critical-path investigation, and the impact of clock constraints and PVT variations on SoC timing performance.
+### Final Results Summary
+
+| Analysis | Result | Observation |
+|---|---:|---|
+| GLS checkpoint | 38.02 µs | RTL and GLS values match |
+| GLS RV_TO_DAC | 0x35D | Matching values |
+| GLS OUT | 1 | Matching values |
+| PVT corners analysed | 13 | Reference and custom constraints |
+| Worst custom setup slack | -62.53 ns | At `ss_n40C_1v28` |
+| Focus-corner setup slack | -31.36 ns | Setup violation |
+| Focus-corner hold slack | +1.11 ns | Hold requirement met |
+| Critical cell | `_9175_` | `sky130_fd_sc_hd__dfxtp_1` |
+| Critical net fanout | 512 | High output loading |
+| Estimated typical-corner zero-slack period | 9.59 ns | Under custom setup uncertainty |
 
 ---
 
-## Conclusion
+## Repository Contents
 
-The VSDBabySoC design is successfully synthesized and functionally verified through pre-synthesis and post-synthesis simulation, with matching observed outputs at the specified checkpoint.
-
-Multi-corner STA is completed across 13 PVT corners using reference and custom timing constraints. Detailed analysis at `ss_n40C_1v40` identifies a setup violation of -31.36 ns, while the hold requirement is satisfied with +1.11 ns slack.
-
-The project also includes timing graphs, detailed timing reports, largest-delay cell identification, and handwritten analysis, providing a complete record of the GLS and STA verification process.
+| Folder | Description |
+|---|---|
+| `01_GLS_Waveforms/` | Pre-synthesis and post-synthesis waveform screenshots |
+| `02_STA_Reports/` | Reference, custom and detailed timing reports |
+| `03_Graphs/` | Setup slack, hold slack, WNS and TNS graphs |
+| `04_Code_and_Scripts/` | Yosys scripts, SDC files, STA TCL scripts, plotting script and libraries |
+| `05_Handwritten_Analysis/` | Handwritten timing analysis and supporting diagrams |
